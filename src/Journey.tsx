@@ -29,6 +29,18 @@ export default function Journey({ title, dark, count, preview, children }: { tit
   const scrollYProgress = useMotionValue(0)
   const stationProgress = useMotionValue(0)
   useEffect(() => {
+    const scrollToSection = () => {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'start' })
+    }
+    // The target may be mounted after the browser first handles the URL fragment.
+    const frame = requestAnimationFrame(scrollToSection)
+    window.addEventListener('hashchange', scrollToSection)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', scrollToSection)
+    }
+  }, [])
+  useEffect(() => {
     let stops: number[] = []
     const sync = () => {
       const distance = document.documentElement.scrollHeight - window.innerHeight
