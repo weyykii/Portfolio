@@ -23,7 +23,7 @@ function Intro({ text, tech }: { text: string; tech: string[] }) {
     const update = () => {
       frame = 0
       const top = el.getBoundingClientRect().top
-      const ratio = Math.max(0, Math.min(1, (innerHeight * .95 - top) / (innerHeight * .55)))
+      const ratio = Math.max(0, Math.min(1, (innerHeight * .96 - top) / (innerHeight * .24)))
       el.style.setProperty('--chars', String(ratio * (text.length + 4)))
       el.style.setProperty('--shift', Math.max(-180, Math.min(180, top * .22)) + 'px')
     }

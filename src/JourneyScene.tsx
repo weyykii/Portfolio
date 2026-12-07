@@ -3,7 +3,7 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { CatmullRomCurve3, EquirectangularReflectionMapping, MathUtils, SRGBColorSpace, TextureLoader, Vector2, Vector3 } from 'three'
 import type { MotionValue } from 'framer-motion'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { HeroSculpture } from './HeroSculpture'
+import { HeroSculpture, titleDepth } from './HeroSculpture'
 import StationObjects, { projectZ, thesisZ } from './StationObjects'
 import environmentUrl from './studio.png'
 
@@ -12,7 +12,7 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
   const { gl, scene } = useThree()
   const env = useLoader(TextureLoader, environmentUrl)
   const route = useMemo(() => new CatmullRomCurve3([
-    new Vector3(0,0,11), new Vector3(0,0,5), new Vector3(-.2,.15,-3),
+    new Vector3(0,0,11), new Vector3(0,0,2.1), new Vector3(-.2,.15,-3),
     ...Array.from({ length: count }, (_, i) => new Vector3(.12 * Math.sin(i),0,projectZ(i)+6.4)),
     new Vector3(0,0,thesisZ(count)+6.4),
     new Vector3(compact ? 168 : 73, compact ? 67 : 31, thesisZ(count) / 2),
@@ -25,6 +25,7 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
   )
   const cursor = useMemo(() => new Vector2(), [])
   const offset = useMemo(() => new Vector2(), [])
+  const opening = useMemo(() => new Vector2(), [])
   useEffect(() => {
     env.mapping = EquirectangularReflectionMapping
     env.colorSpace = SRGBColorSpace
@@ -47,9 +48,17 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
     p.current = MathUtils.damp(p.current, progress.get(), 5, dt)
     stage.current = p.current * (route.points.length - 1)
     route.getPoint(p.current, point)
-    const framing = MathUtils.smoothstep(stage.current, .15, .95)
+    const approach = 1 - MathUtils.smoothstep(point.z, 5.4, 11)
+    const exit = 1 - MathUtils.smoothstep(titleDepth - point.z, .16, 1.06)
+    const through = approach * exit
+    point.x = MathUtils.lerp(point.x, opening.x, through)
+    point.y = MathUtils.lerp(point.y, opening.y, through)
+    const framing = MathUtils.smoothstep(stage.current, .88, 1.12)
     const overview = MathUtils.smoothstep(stage.current, count+3, count+4)
     look.copy(point)
+    const aim = MathUtils.smoothstep(stage.current, 0, .38) * exit
+    look.x += (opening.x - point.x) * aim
+    look.y += (opening.y - point.y) * aim
     look.x += compact ? 1.65 * framing : 0
     look.y += compact ? -.6 * framing : 0
     look.z -= 6
@@ -59,13 +68,13 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
       scene.fog.far = 34 + overview * (compact ? 200 : 120)
     }
     offset.lerp(cursor, 1 - Math.exp(-4 * dt))
-    point.x += offset.x * .17; point.y += offset.y * .12
+    point.x += offset.x * .17 * (1 - through); point.y += offset.y * .12 * (1 - through)
     camera.position.copy(point); camera.lookAt(look)
   })
   return <><fog attach="fog" args={[dark ? '#0c0c0c' : '#f4f1ea', 13, 40]}/>
     <hemisphereLight args={[dark ? '#c3cdd5' : '#fffaf3', '#5a5550', 1.4]}/>
     <directionalLight position={[3,7,5]} intensity={3}/>
-    <HeroSculpture title={title} dark={dark} compact={compact} cursor={cursor} onReady={onReady}/>
+    <HeroSculpture title={title} dark={dark} compact={compact} cursor={cursor} opening={opening} stage={stage} onReady={onReady}/>
     <StationObjects dark={dark} compact={compact} count={count} stage={stage}/>
     {dark && <pointLight position={[3,1,6]} color="#e8501a" intensity={12}/>}
     {!compact && <EffectComposer multisampling={0}><Bloom intensity={.12} luminanceThreshold={1.05} mipmapBlur/></EffectComposer>}

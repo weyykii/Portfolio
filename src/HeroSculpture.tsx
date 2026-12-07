@@ -2,18 +2,22 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Text } from '@react-three/drei/core/Text.js'
 import { MeshTransmissionMaterial } from '@react-three/drei/core/MeshTransmissionMaterial.js'
-import { CatmullRomCurve3, Color, DataTexture, Group, LinearFilter, SRGBColorSpace, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
+import { CatmullRomCurve3, Color, DataTexture, Group, LinearFilter, MathUtils, SRGBColorSpace, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import font from '@fontsource/kanit/files/kanit-latin-900-normal.woff?url'
 
 // Troika supports CPU glyph generation, including on software WebGL renderers.
 const glyphSettings = { sdfGlyphSize: 128, gpuAccelerateSDF: false }
+const titleY = .14
+export const titleDepth = 3.2
 
 type Props = {
   title: string
   dark: boolean
   compact: boolean
   cursor: Vector2
+  opening: Vector2
+  stage: { readonly current: number }
   onReady: () => void
 }
 
@@ -33,7 +37,7 @@ function glassGeometry(compact: boolean) {
   strand.dispose(); drop.dispose(); bead.dispose()
   return geometry
 }
-export function HeroSculpture({ title, dark, compact, cursor, onReady }: Props) {
+export function HeroSculpture({ title, dark, compact, cursor, opening, stage, onReady }: Props) {
   const size = useThree(state => state.size)
   const cluster = useRef<Group>(null)
   const geometry = useMemo(() => glassGeometry(compact), [compact])
@@ -47,21 +51,31 @@ export function HeroSculpture({ title, dark, compact, cursor, onReady }: Props) 
     return ramp
   }, [])
   useEffect(() => () => silver.dispose(), [silver])
-  const atTitle = 7.8 * 2 * Math.tan((compact ? 53 : 42) * Math.PI / 360)
+  const atTitle = (11 - titleDepth) * 2 * Math.tan((compact ? 53 : 42) * Math.PI / 360)
   const titleSize = Math.min(3.3, atTitle * size.width / size.height * .286)
   const sculptureSize = Math.min(.96, titleSize * .42)
   useFrame(({ clock }, dt) => {
     const group = cluster.current
     if (!group) return
     const t = clock.elapsedTime
+    const clearance = MathUtils.smoothstep(stage.current, .12, .55)
+    group.position.x = titleSize * .29 + clearance * (sculptureSize * 2.3 + .28)
     group.rotation.y += (.3 * Math.sin(t * .21) + cursor.x * .22 - group.rotation.y) * (1 - Math.exp(-4 * dt))
     group.rotation.x += (.16 * Math.cos(t * .27) - cursor.y * .16 - group.rotation.x) * (1 - Math.exp(-4 * dt))
     group.rotation.z = -.48 + .1 * Math.sin(t * .31)
     group.position.y = .12 + .065 * Math.sin(t * .8)
   })
   return <>
-    <Text position={[0, .14, 3.2]} font={font} fontSize={titleSize} letterSpacing={-.025}
-      anchorX="center" anchorY="middle" onSync={onReady} {...glyphSettings}>
+    <Text position={[0, titleY, titleDepth]} font={font} fontSize={titleSize} letterSpacing={-.025}
+      anchorX="center" anchorY="middle" {...glyphSettings}
+      onSync={(mesh: { textRenderInfo?: { glyphBounds: Float32Array } }) => {
+        const index = title.indexOf('O') * 4
+        const bounds = mesh.textRenderInfo?.glyphBounds
+        if (bounds && index >= 0 && index + 3 < bounds.length) {
+          opening.set((bounds[index] + bounds[index + 2]) / 2, titleY + (bounds[index + 1] + bounds[index + 3]) / 2)
+        }
+        onReady()
+      }}>
       {title}
       <meshBasicMaterial color={dark ? "#ffffff" : "#101010"} map={dark ? silver : null} toneMapped={false}/>
     </Text>

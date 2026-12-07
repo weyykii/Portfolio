@@ -21,14 +21,12 @@
 .travelling .rack-preview {background:transparent;border-color:transparent}.rack-preview span {border:1px solid var(--line);border-radius:20px;background:var(--paper);font:600 10px/1.5 'Inter Variable';letter-spacing:.12em;padding:6px 12px}.rack-preview:hover span,.station-action:hover {border-color:var(--accent)}
 .contact-links {align-items:stretch;flex-direction:column;gap:0;margin:20px 0}.contact-links a {display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:11px 0;font-weight:600}.contact-links span {color:var(--accent)}
 .travelling #contact {align-content:end}
-.travelling #contact .station-copy {background:linear-gradient(90deg,var(--paper) 60%,transparent);border-radius:16px}
+.travelling .station-copy {background:color-mix(in srgb,var(--paper) 94%,transparent);border-radius:16px}
 .project-dialog {width:min(540px,92vw);max-width:92vw;max-height:85svh}.project-dialog h2 {margin-top:6px}.project-dialog dl {margin:20px 0}.project-dialog dl>div {border-top:1px solid var(--line);padding:10px 0}
 :where(a,button):focus-visible {outline:3px solid var(--ink);outline-offset:3px}
 @supports (animation-timeline:view()) { @media (prefers-reduced-motion:no-preference) {
-.travelling .station-copy {animation:station-reveal linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
-@keyframes station-reveal {0%,100%{opacity:.15;transform:translateY(12px)} 18%,82%{opacity:1;transform:none}}
-.travelling .station h2 {animation:title-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
-.travelling .station-copy:focus-within,.travelling .station-copy:focus-within h2 {animation:none}
-@keyframes title-reveal {from{clip-path:inset(0 0 100%)}to{clip-path:inset(0)}}
+.travelling .station-copy {animation:station-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+@keyframes station-reveal {from{transform:translateY(16px)}to{transform:none}}
+.travelling .station-copy:focus-within {animation:none}
 }}
 @media(max-width:700px){.journey .top{top:12px}.journey .hero{padding-top:110px}.station{padding:125px var(--gutter) 42px;grid-template-columns:1fr;gap:15px;border-radius:30px 30px 0 0}.station-copy{padding:15px;background:color-mix(in srgb,var(--paper) 91%,transparent);border-radius:16px}.station p{font-size:16px}.station .bio{font-size:20px}.rack-preview{min-height:150px}.top nav a{padding:6px 4px}.travelling .project{align-content:space-between}.travelling .station:not(.project){align-content:end}.station h2{font-size:clamp(38px,11vw,64px)}}
