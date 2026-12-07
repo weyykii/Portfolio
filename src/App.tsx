@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
+import { Glass } from 'glisse'
 import fr from './content/fr'
 import en from './content/en'
 import Journey from './Journey'
@@ -46,7 +47,9 @@ export default function App() {
   return <MotionConfig reducedMotion="user"><Journey title={copy.title.toUpperCase()} dark={dark} count={copy.stations.items.length} preview={{ title: copy.stations.about, bio: copy.stations.bio }}>
     <a className="skip-link" href="#portfolio-content">{copy.skip}</a>
     <svg className="filters" aria-hidden="true"><defs><filter id="glass"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="1" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5"/></filter></defs></svg>
-    <header className="top glass enter"><a className="brand" href="#home"><i aria-hidden="true"/><strong>{copy.brand}</strong><span>{copy.brandSub}</span></a>
+    <header className="top enter">
+    <Glass className="top-surface" aria-hidden="true" data-glisse-refraction="on"/>
+    <a className="brand" href="#home"><i aria-hidden="true"/><strong>{copy.brand}</strong><span>{copy.brandSub}</span></a>
     <nav aria-label={copy.menu}>{copy.nav.map((n,i) => <LiquidLink key={i} href={["#about","#projects","#thesis","#contact"][i]}>{n}</LiquidLink>)}</nav>
     <div className="controls">
       <LiquidButton aria-label={copy.theme[Number(dark)]} icon={<Icon name={dark ? 'sun' : 'moon'}/>} onClick={() => changeTheme(!dark)}/>
