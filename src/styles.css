@@ -57,3 +57,8 @@ dialog{background:var(--paper);color:var(--ink);margin:auto;border:1px solid var
 }
 .travelling .editorial { translate: 0 var(--lift); opacity: var(--visibility); }
 
+
+.travelling .editorial h1 { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); }
+.travelling .editorial { position:absolute; top:74%; left:var(--gutter); right:var(--gutter); margin:0 auto; text-align:center; }
+.travelling .editorial p { max-width:32ch; }
+.travelling footer { margin-top:auto; }

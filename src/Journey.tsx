@@ -18,7 +18,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void 
   componentDidCatch() { this.props.onFail() }
   render() { return this.state.failed ? null : this.props.children }
 }
-export default function Journey({ dark, children }: { dark: boolean; children: ReactNode }) {
+export default function Journey({ title, dark, children }: { title: string; dark: boolean; children: ReactNode }) {
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const compact = useMedia('(max-width: 700px), (pointer: coarse)')
   const [ready, setReady] = useState(false)
@@ -67,12 +67,13 @@ export default function Journey({ dark, children }: { dark: boolean; children: R
   }, [travel])
   return <motion.div className={travel ? 'journey travelling' : 'journey'} style={{ '--lift': lift, '--visibility': opacity } as CSSProperties}>
     {enabled && <div className="scene" aria-hidden="true"><SceneBoundary onFail={onFail}><Suspense fallback={null}>
-      <Scene dark={dark} compact={compact} progress={scrollYProgress} onReady={onReady} onFail={onFail}/>
+      <Scene title={title} dark={dark} compact={compact} progress={scrollYProgress} onReady={onReady} onFail={onFail}/>
     </Suspense></SceneBoundary></div>}
     {travel && <motion.div aria-hidden="true" className="progress" style={{ scaleX: scrollYProgress }}/>}
     {children}
   </motion.div>
 }
+
 
 
 

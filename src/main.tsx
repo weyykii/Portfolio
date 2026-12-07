@@ -33,7 +33,7 @@ function App() {
     remember('language', language); remember('theme', dark ? 'dark' : 'light')
   }, [copy, language, dark])
   const open = (i: number) => { setSection(i); dialog.current?.showModal() }
-  return <MotionConfig reducedMotion="user"><Journey dark={dark}><main className="hero">
+  return <MotionConfig reducedMotion="user"><Journey title={copy.title.toUpperCase()} dark={dark}><main className="hero">
     <svg className="filters" aria-hidden="true"><defs><filter id="glass"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="1" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5"/></filter></defs></svg>
     <header className="top glass enter"><div className="brand"><i aria-hidden="true"/><strong>{copy.brand}</strong><span>{copy.brandSub}</span></div>
     <nav aria-label={copy.menu}>{copy.nav.map((n,i) => <button key={i} onClick={() => open(i)}>{n}</button>)}</nav>
@@ -46,5 +46,6 @@ function App() {
   </main></Journey></MotionConfig>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
+
 
 
