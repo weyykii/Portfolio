@@ -1,5 +1,6 @@
 export default {
-  "title": "Salut, moi c’est Simon",
+  "title": "Simon",
+  "scroll": "Défiler pour explorer",
   "brand": "Simon",
   "brandSub": "Portfolio",
   "nav": [
@@ -34,10 +35,8 @@ export default {
   "tag": "Alternant admin systèmes et réseaux.",
   "actions": "J’automatise, je déploie, je sécurise.",
   "contact": "Me contacter",
-  "alt": "Portrait 3D de Simon sur fond noir",
-  "caption": "Simon",
-  "figure": "Fig. 01",
   "close": "Fermer",
   "meta": "Simon — Portfolio systèmes & réseaux",
   "description": "Portfolio de Simon, alternant en informatique au CESI de Rouen et technicien IT chez Réseau Alliance."
 }
+

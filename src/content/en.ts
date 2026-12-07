@@ -1,6 +1,7 @@
 import type fr from './fr'
 export default {
-  "title": "Hi, I'm Simon",
+  "title": "Simon",
+  "scroll": "Scroll to explore",
   "brand": "Simon",
   "brandSub": "Portfolio",
   "nav": [
@@ -35,10 +36,8 @@ export default {
   "tag": "Systems and network administration apprentice.",
   "actions": "I automate, deploy and secure systems.",
   "contact": "Contact me",
-  "alt": "3D portrait of Simon on a black background",
-  "caption": "Simon",
-  "figure": "Fig. 01",
   "close": "Close",
   "meta": "Simon — Systems & networks portfolio",
   "description": "Portfolio of Simon, an IT apprentice at CESI Rouen and an on-site IT technician at Réseau Alliance."
 } satisfies typeof fr
+
