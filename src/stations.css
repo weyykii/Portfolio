@@ -1,5 +1,4 @@
 .journey { --gutter:clamp(16px,3.8vw,72px); }
-.journey .top { position:fixed; left:var(--gutter);right:var(--gutter);top:20px;z-index:10; }
 .top nav a { min-height:40px;display:grid;align-items:center;padding:8px;font-size:13px;font-weight:550; }
 .top nav a:hover,.top nav a:focus-visible {text-decoration:underline;text-underline-offset:5px}
 .journey .hero,.travelling .hero {position:relative;top:auto;padding-top:90px}

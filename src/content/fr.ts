@@ -197,6 +197,12 @@ export default {
   "langCode": "FR",
   "nextLang": "EN",
   "menu": "Navigation principale",
+  "barSize": {
+    "label": "Taille de la barre de navigation",
+    "normal": "Rétablir la taille normale",
+    "compact": "Réduire la barre",
+    "wide": "Agrandir la barre"
+  },
   "identity": "Systèmes & réseaux",
   "location": "Rouen, France",
   "year": "Portfolio / 2026",

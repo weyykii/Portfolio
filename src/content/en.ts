@@ -198,6 +198,12 @@ export default {
   "langCode": "EN",
   "nextLang": "FR",
   "menu": "Main navigation",
+  "barSize": {
+    "label": "Navigation bar size",
+    "normal": "Restore normal size",
+    "compact": "Compact the navigation bar",
+    "wide": "Expand the navigation bar"
+  },
   "identity": "Systems & networks",
   "location": "Rouen, France",
   "year": "Portfolio / 2026",
