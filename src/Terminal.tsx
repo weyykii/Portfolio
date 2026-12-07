@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type fr from './content/fr'
+import { LiquidButton, LiquidLink } from './LiquidControl'
 import './terminal.css'
 
 const commands = ['help', 'whoami', 'projects', 'skills', 'cv', 'memoire', 'contact', 'theme', 'lang', 'clear'] as const
@@ -31,9 +32,9 @@ function Output({ copy, reply }: { copy: Props['copy']; reply: Reply }) {
     case 'whoami': return <div>{stations.bio}</div>
     case 'projects': return <ul>{stations.items.map(project => <li key={project.title}>{project.title}</li>)}</ul>
     case 'skills': return <div>{stations.tech.join(' · ')}</div>
-    case 'cv': return <a href="./cv.pdf" download>{stations.cv} ↓</a>
-    case 'memoire': return <a href="./memoire.pdf" download>{stations.download} ↓</a>
-    case 'contact': return <ul>{stations.channels.map((name, index) => <li key={name}><a href={stations.links[index]}>{name} ↗</a></li>)}</ul>
+    case 'cv': return <LiquidLink href="./cv.pdf" download>{stations.cv} ↓</LiquidLink>
+    case 'memoire': return <LiquidLink href="./memoire.pdf" download>{stations.download} ↓</LiquidLink>
+    case 'contact': return <ul>{stations.channels.map((name, index) => <li key={name}><LiquidLink href={stations.links[index]}>{name} ↗</LiquidLink></li>)}</ul>
     case 'theme': return terminal.themes[reply.value]
     case 'lang': return terminal.languages[reply.value]
     case 'usage': return <>{terminal.usage} · <code>{reply.command}</code></>
@@ -154,7 +155,7 @@ export default function Terminal({ copy, dark, language, onTheme, onLanguage }: 
             setSuggestions([])
           }}
           onKeyDown={handleKey}/>
-        <button type="submit">{terminal.run} <span aria-hidden="true">↵</span></button>
+        <LiquidButton type="submit">{terminal.run} <span aria-hidden="true">↵</span></LiquidButton>
       </form>
     </div>
   </section>

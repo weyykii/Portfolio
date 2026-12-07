@@ -126,7 +126,8 @@ export default function Journey({ title, dark, count, preview, children }: { tit
     })
     return () => { disposed = true; instance?.destroy() }
   }, [travel, scrollYProgress])
-  return <div ref={root} className={travel ? 'journey travelling' : 'journey'} data-refraction={travel && !compact && !softwareRendering ? '' : undefined}>
+  const refraction = travel && !compact && !softwareRendering
+  return <div ref={root} className={travel ? 'journey travelling' : 'journey'} data-refraction={refraction ? '' : undefined} data-glisse-refraction={refraction ? undefined : 'off'}>
     {enabled && <div className="scene" aria-hidden="true"><SceneBoundary onFail={onFail}><Suspense fallback={null}>
       <Scene title={title} dark={dark} compact={compact} lightweight={compact || softwareRendering} count={count} progress={stationProgress} portal={portal} onReady={onReady} onFail={onFail}/>
     </Suspense></SceneBoundary></div>}

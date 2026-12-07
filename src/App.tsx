@@ -6,6 +6,7 @@ import Journey from './Journey'
 import './styles.css'
 import Stations from './Stations'
 import Terminal, { type Language } from './Terminal'
+import { LiquidButton, LiquidLink } from './LiquidControl'
 
 function saved(key: string) {
   try { return localStorage.getItem(key) } catch { return null }
@@ -46,13 +47,16 @@ export default function App() {
     <a className="skip-link" href="#portfolio-content">{copy.skip}</a>
     <svg className="filters" aria-hidden="true"><defs><filter id="glass"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="1" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5"/></filter></defs></svg>
     <header className="top glass enter"><a className="brand" href="#home"><i aria-hidden="true"/><strong>{copy.brand}</strong><span>{copy.brandSub}</span></a>
-    <nav aria-label={copy.menu}>{copy.nav.map((n,i) => <a key={i} href={["#about","#projects","#thesis","#contact"][i]}>{n}</a>)}</nav>
-    <div className="controls"><button aria-label={copy.theme[Number(dark)]} onClick={() => changeTheme(!dark)}><Icon name={dark ? 'sun' : 'moon'}/></button><button aria-label={copy.langCode + ' / ' + copy.nextLang + ' · ' + copy.lang} onClick={() => changeLanguage(language === 'fr' ? 'en' : 'fr')}>{copy.langCode}<span aria-hidden="true"> / {copy.nextLang}</span></button></div></header>
+    <nav aria-label={copy.menu}>{copy.nav.map((n,i) => <LiquidLink key={i} href={["#about","#projects","#thesis","#contact"][i]}>{n}</LiquidLink>)}</nav>
+    <div className="controls">
+      <LiquidButton aria-label={copy.theme[Number(dark)]} icon={<Icon name={dark ? 'sun' : 'moon'}/>} onClick={() => changeTheme(!dark)}/>
+      <LiquidButton aria-label={copy.langCode + ' / ' + copy.nextLang + ' · ' + copy.lang} onClick={() => changeLanguage(language === 'fr' ? 'en' : 'fr')}>{copy.langCode}<span aria-hidden="true"> / {copy.nextLang}</span></LiquidButton>
+    </div></header>
     <main id="portfolio-content" tabIndex={-1}>
     <section className="hero" id="home" data-stop><div className="meta flex items-center justify-between"><span>{copy.identity}</span><span>{copy.year}</span></div>
     <div className="editorial"><h1 className="enter"><span>{copy.title}</span></h1><p>{copy.tag}</p></div>
     <footer><div className="intro enter"><div className="location"><Icon name="pin"/>{copy.location}</div><p>{copy.actions}</p></div>
-    <span className="scroll-hint">{copy.scroll} ↓</span><a className="cta glass enter" href="#contact">{copy.contact}<Icon name="arrow"/></a></footer></section>
+    <span className="scroll-hint">{copy.scroll} ↓</span><LiquidLink className="cta enter" href="#contact">{copy.contact}<Icon name="arrow"/></LiquidLink></footer></section>
     <Stations copy={copy} terminal={<Terminal copy={copy} dark={dark} language={language} onTheme={changeTheme} onLanguage={changeLanguage}/>}/>
   </main></Journey></MotionConfig>
 }
