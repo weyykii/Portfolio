@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MotionConfig } from 'framer-motion'
 import fr from './content/fr'
 import en from './content/en'
 import Journey from './Journey'
 import './styles.css'
+import Stations from './Stations'
 
 function saved(key: string) {
   try { return localStorage.getItem(key) } catch { return null }
@@ -21,8 +22,6 @@ function Icon({ name }: { name: 'moon' | 'sun' | 'arrow' | 'pin' }) {
 function App() {
   const [language, setLanguage] = useState(saved('language') === 'en' ? 'en' : 'fr')
   const [dark, setDark] = useState(saved('theme') === 'dark')
-  const [section, setSection] = useState(0)
-  const dialog = useRef<HTMLDialogElement>(null)
   const copy = language === 'fr' ? fr : en
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -32,17 +31,16 @@ function App() {
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0C0C0C' : '#F4F1EA')
     remember('language', language); remember('theme', dark ? 'dark' : 'light')
   }, [copy, language, dark])
-  const open = (i: number) => { setSection(i); dialog.current?.showModal() }
-  return <MotionConfig reducedMotion="user"><Journey title={copy.title.toUpperCase()} dark={dark}><main className="hero">
+  return <MotionConfig reducedMotion="user"><Journey title={copy.title.toUpperCase()} dark={dark} count={copy.stations.items.length}><main>
     <svg className="filters" aria-hidden="true"><defs><filter id="glass"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="1" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5"/></filter></defs></svg>
-    <header className="top glass enter"><div className="brand"><i aria-hidden="true"/><strong>{copy.brand}</strong><span>{copy.brandSub}</span></div>
-    <nav aria-label={copy.menu}>{copy.nav.map((n,i) => <button key={i} onClick={() => open(i)}>{n}</button>)}</nav>
+    <header className="top glass enter"><a className="brand" href="#home"><i aria-hidden="true"/><strong>{copy.brand}</strong><span>{copy.brandSub}</span></a>
+    <nav aria-label={copy.menu}>{copy.nav.map((n,i) => <a key={i} href={["#about","#projects","#thesis","#contact"][i]}>{n}</a>)}</nav>
     <div className="controls"><button aria-label={copy.theme[Number(dark)]} onClick={() => setDark(!dark)}><Icon name={dark ? 'sun' : 'moon'}/></button><button aria-label={copy.lang} onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}>{copy.langCode}<span aria-hidden="true"> / {copy.nextLang}</span></button></div></header>
-    <div className="meta flex items-center justify-between"><span>{copy.identity}</span><span>{copy.year}</span></div>
+    <section className="hero" id="home" data-stop><div className="meta flex items-center justify-between"><span>{copy.identity}</span><span>{copy.year}</span></div>
     <div className="editorial"><h1 className="enter"><span>{copy.title}</span></h1><p>{copy.tag}</p></div>
     <footer><div className="intro enter"><div className="location"><Icon name="pin"/>{copy.location}</div><p>{copy.actions}</p></div>
-    <span className="scroll-hint">{copy.scroll} ↓</span><button className="cta glass enter" onClick={() => open(3)}>{copy.contact}<Icon name="arrow"/></button></footer>
-    <dialog ref={dialog} onClick={e => { if (e.target === dialog.current) dialog.current.close() }} aria-labelledby="dialog-title"><div><h2 id="dialog-title">{copy.sections[section]}</h2><p>{copy.notes[section]}</p><button className="glass" onClick={() => dialog.current?.close()}>{copy.close}</button></div></dialog>
+    <span className="scroll-hint">{copy.scroll} ↓</span><a className="cta glass enter" href="#contact">{copy.contact}<Icon name="arrow"/></a></footer></section>
+    <Stations copy={copy}/>
   </main></Journey></MotionConfig>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

@@ -18,7 +18,7 @@ class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void 
   componentDidCatch() { this.props.onFail() }
   render() { return this.state.failed ? null : this.props.children }
 }
-export default function Journey({ title, dark, children }: { title: string; dark: boolean; children: ReactNode }) {
+export default function Journey({ title, dark, count, children }: { title: string; dark: boolean; count: number; children: ReactNode }) {
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const compact = useMedia('(max-width: 700px), (pointer: coarse)')
   const [ready, setReady] = useState(false)
@@ -26,24 +26,40 @@ export default function Journey({ title, dark, children }: { title: string; dark
   const onReady = useCallback(() => setReady(true), [])
   const onFail = useCallback(() => setFailed(true), [])
   const scrollYProgress = useMotionValue(0)
+  const stationProgress = useMotionValue(0)
   useEffect(() => {
+    let stops: number[] = []
     const sync = () => {
       const distance = document.documentElement.scrollHeight - window.innerHeight
+      const y = window.scrollY
+      let i = 0
+      while (i + 1 < stops.length && y >= stops[i + 1]) i++
+      const next = stops[i + 1]
+      const segment = next === undefined ? 0 : Math.max(0, (y - stops[i]) / Math.max(1, next - stops[i]))
+      stationProgress.set((i + segment) / Math.max(1, stops.length - 1))
       scrollYProgress.set(distance > 0 ? Math.max(0, Math.min(1, window.scrollY / distance)) : 0)
     }
-    const observer = new ResizeObserver(sync)
+    const measure = () => {
+      const limit = Math.max(0, document.documentElement.scrollHeight - innerHeight)
+      stops = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'), el => {
+        const r = el.getBoundingClientRect()
+        return Math.max(0, Math.min(limit, window.scrollY + r.top + (r.height - innerHeight) / 2))
+      })
+      sync()
+    }
+    const observer = new ResizeObserver(measure)
     observer.observe(document.body)
     window.addEventListener("scroll", sync, { passive: true })
-    window.addEventListener("resize", sync)
-    sync()
+    window.addEventListener("resize", measure)
+    measure()
     return () => {
       observer.disconnect()
       window.removeEventListener("scroll", sync)
-      window.removeEventListener("resize", sync)
+      window.removeEventListener("resize", measure)
     }
-  }, [scrollYProgress])
-  const lift = useTransform(scrollYProgress, [0, .6], ['0vh', '-18vh'])
-  const opacity = useTransform(scrollYProgress, [0, .5], [1, 0])
+  }, [scrollYProgress, stationProgress])
+  const lift = useTransform(stationProgress, [0, .08], ['0vh', '-18vh'])
+  const opacity = useTransform(stationProgress, [0, .07], [1, 0])
   const [capable, setCapable] = useState(false)
   useEffect(() => {
     if (reduced) return
@@ -67,7 +83,7 @@ export default function Journey({ title, dark, children }: { title: string; dark
   }, [travel])
   return <motion.div className={travel ? 'journey travelling' : 'journey'} style={{ '--lift': lift, '--visibility': opacity } as CSSProperties}>
     {enabled && <div className="scene" aria-hidden="true"><SceneBoundary onFail={onFail}><Suspense fallback={null}>
-      <Scene title={title} dark={dark} compact={compact} progress={scrollYProgress} onReady={onReady} onFail={onFail}/>
+      <Scene title={title} dark={dark} compact={compact} count={count} progress={stationProgress} onReady={onReady} onFail={onFail}/>
     </Suspense></SceneBoundary></div>}
     {travel && <motion.div aria-hidden="true" className="progress" style={{ scaleX: scrollYProgress }}/>}
     {children}
