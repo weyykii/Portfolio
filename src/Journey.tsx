@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useMotionValue, useTransform, motion } from 'framer-motion'
 
 const Scene = lazy(() => import('./JourneyScene'))
@@ -18,11 +18,12 @@ class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void 
   componentDidCatch() { this.props.onFail() }
   render() { return this.state.failed ? null : this.props.children }
 }
-export default function Journey({ title, dark, count, children }: { title: string; dark: boolean; count: number; children: ReactNode }) {
+export default function Journey({ title, dark, count, preview, children }: { title: string; dark: boolean; count: number; preview: { title: string; bio: string }; children: ReactNode }) {
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const compact = useMedia('(max-width: 700px), (pointer: coarse)')
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
+  const portal = useRef<HTMLDivElement>(null)
   const onReady = useCallback(() => setReady(true), [])
   const onFail = useCallback(() => setFailed(true), [])
   const scrollYProgress = useMotionValue(0)
@@ -83,9 +84,12 @@ export default function Journey({ title, dark, count, children }: { title: strin
   }, [travel])
   return <motion.div className={travel ? 'journey travelling' : 'journey'} style={{ '--lift': lift, '--visibility': opacity } as CSSProperties}>
     {enabled && <div className="scene" aria-hidden="true"><SceneBoundary onFail={onFail}><Suspense fallback={null}>
-      <Scene title={title} dark={dark} compact={compact} count={count} progress={stationProgress} onReady={onReady} onFail={onFail}/>
+      <Scene title={title} dark={dark} compact={compact} count={count} progress={stationProgress} portal={portal} onReady={onReady} onFail={onFail}/>
     </Suspense></SceneBoundary></div>}
     {travel && <motion.div aria-hidden="true" className="progress" style={{ scaleX: scrollYProgress }}/>}
+    {enabled && <div ref={portal} className="portal-preview" aria-hidden="true">
+      <div className="portal-copy"><strong>{preview.title}</strong><p>{preview.bio}</p></div>
+    </div>}
     {children}
   </motion.div>
 }

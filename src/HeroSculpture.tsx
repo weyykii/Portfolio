@@ -2,21 +2,23 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Text } from '@react-three/drei/core/Text.js'
 import { MeshTransmissionMaterial } from '@react-three/drei/core/MeshTransmissionMaterial.js'
-import { CatmullRomCurve3, Color, DataTexture, Group, LinearFilter, MathUtils, SRGBColorSpace, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
+import { CatmullRomCurve3, Color, DataTexture, Group, LinearFilter, MathUtils, Mesh, Path, Shape, ShapeGeometry, SRGBColorSpace, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import font from '@fontsource/kanit/files/kanit-latin-900-normal.woff?url'
+import { kanitOpening } from './kanitOpening'
 
 // Troika supports CPU glyph generation, including on software WebGL renderers.
 const glyphSettings = { sdfGlyphSize: 128, gpuAccelerateSDF: false }
 const titleY = .14
 export const titleDepth = 3.2
+export type TitleOpening = { center: Vector2; em: number }
 
 type Props = {
   title: string
   dark: boolean
   compact: boolean
   cursor: Vector2
-  opening: Vector2
+  opening: TitleOpening
   stage: { readonly current: number }
   onReady: () => void
 }
@@ -40,8 +42,16 @@ function glassGeometry(compact: boolean) {
 export function HeroSculpture({ title, dark, compact, cursor, opening, stage, onReady }: Props) {
   const size = useThree(state => state.size)
   const cluster = useRef<Group>(null)
+  const aperture = useRef<Mesh>(null)
   const geometry = useMemo(() => glassGeometry(compact), [compact])
   useEffect(() => () => geometry.dispose(), [geometry])
+  const apertureGeometry = useMemo(() => {
+    const screen = new Shape([new Vector2(-1,-1), new Vector2(1,-1), new Vector2(1,1), new Vector2(-1,1)])
+    // Keep the outside screen large without changing the proportion of the hole.
+    screen.holes.push(new Path(kanitOpening.map(([x,y]) => new Vector2(x / 1600, y / 1600))))
+    return new ShapeGeometry(screen)
+  }, [])
+  useEffect(() => () => apertureGeometry.dispose(), [apertureGeometry])
   const background = useMemo(() => new Color(dark ? '#0c0c0c' : '#f4f1ea'), [dark])
   const silver = useMemo(() => {
     const ramp = new DataTexture(new Uint8Array([187, 204, 215, 255, 100, 105, 115, 255]), 1, 2)
@@ -66,13 +76,22 @@ export function HeroSculpture({ title, dark, compact, cursor, opening, stage, on
     group.position.y = .12 + .065 * Math.sin(t * .8)
   })
   return <>
+    <mesh ref={aperture} visible={false} frustumCulled={false} renderOrder={-100} geometry={apertureGeometry}>
+      <meshBasicMaterial colorWrite={false}/>
+    </mesh>
     <Text position={[0, titleY, titleDepth]} font={font} fontSize={titleSize} letterSpacing={-.025}
       anchorX="center" anchorY="middle" {...glyphSettings}
       onSync={(mesh: { textRenderInfo?: { glyphBounds: Float32Array } }) => {
         const index = title.indexOf('O') * 4
         const bounds = mesh.textRenderInfo?.glyphBounds
         if (bounds && index >= 0 && index + 3 < bounds.length) {
-          opening.set((bounds[index] + bounds[index + 2]) / 2, titleY + (bounds[index + 1] + bounds[index + 3]) / 2)
+          opening.center.set((bounds[index] + bounds[index + 2]) / 2, titleY + (bounds[index + 1] + bounds[index + 3]) / 2)
+          opening.em = titleSize
+          if (aperture.current) {
+            aperture.current.position.set(opening.center.x, opening.center.y, titleDepth - .002)
+            aperture.current.scale.setScalar(titleSize * 1600)
+            aperture.current.visible = true
+          }
         }
         onReady()
       }}>

@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { CatmullRomCurve3, EquirectangularReflectionMapping, MathUtils, SRGBColorSpace, TextureLoader, Vector2, Vector3 } from 'three'
 import type { MotionValue } from 'framer-motion'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
-import { HeroSculpture, titleDepth } from './HeroSculpture'
+import { HeroSculpture, titleDepth, type TitleOpening } from './HeroSculpture'
 import StationObjects, { projectZ, thesisZ } from './StationObjects'
 import environmentUrl from './studio.png'
+import { kanitOpening } from './kanitOpening'
 
-type Props = { count: number; title: string; dark: boolean; compact: boolean; progress: MotionValue<number>; onReady: () => void; onFail: () => void }
-function World({ count, title, dark, compact, progress, onReady, onFail }: Props) {
-  const { gl, scene } = useThree()
+type Props = { count: number; title: string; dark: boolean; compact: boolean; progress: MotionValue<number>; portal: RefObject<HTMLDivElement | null>; onReady: () => void; onFail: () => void }
+function World({ count, title, dark, compact, progress, portal, onReady, onFail }: Props) {
+  const { gl, scene, size } = useThree()
   const env = useLoader(TextureLoader, environmentUrl)
   const route = useMemo(() => new CatmullRomCurve3([
     new Vector3(0,0,11), new Vector3(0,0,2.1), new Vector3(-.2,.15,-3),
@@ -25,7 +26,8 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
   )
   const cursor = useMemo(() => new Vector2(), [])
   const offset = useMemo(() => new Vector2(), [])
-  const opening = useMemo(() => new Vector2(), [])
+  const opening = useMemo<TitleOpening>(() => ({ center: new Vector2(), em: 0 }), [])
+  const projected = useMemo(() => new Vector3(), [])
   useEffect(() => {
     env.mapping = EquirectangularReflectionMapping
     env.colorSpace = SRGBColorSpace
@@ -58,8 +60,8 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
 
     const passedTitle = MathUtils.smoothstep(titleDepth - point.z, .18, 1.08)
     const alignment = MathUtils.smoothstep(currentStage, 0, slideEnd) * (1 - passedTitle)
-    point.x = MathUtils.lerp(point.x, opening.x, alignment)
-    point.y = MathUtils.lerp(point.y, opening.y, alignment)
+    point.x = MathUtils.lerp(point.x, opening.center.x, alignment)
+    point.y = MathUtils.lerp(point.y, opening.center.y, alignment)
     const framing = MathUtils.smoothstep(currentStage, .94, 1.12) * passedTitle
     const overview = MathUtils.smoothstep(currentStage, count+3, count+4)
 
@@ -75,6 +77,30 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
     offset.lerp(cursor, 1 - Math.exp(-4 * dt))
     point.x += offset.x * .17 * (1 - alignment); point.y += offset.y * .12 * (1 - alignment)
     camera.position.copy(point); camera.lookAt(look)
+    const preview = portal.current
+    if (!preview) return
+    const beforeOpening = point.z > titleDepth + .1 && opening.em > 0
+    preview.toggleAttribute('data-outside', beforeOpening)
+    const showing = beforeOpening && currentStage > .19
+    preview.toggleAttribute('data-showing', showing)
+    if (!showing) return
+
+    // Both layers use the same local font contour and camera projection.
+    camera.updateMatrixWorld()
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity
+    const polygon = kanitOpening.map(([x, y]) => {
+      projected.set(opening.center.x + x * opening.em, opening.center.y + y * opening.em, titleDepth).project(camera)
+      const screenX = (projected.x + 1) * size.width / 2
+      const screenY = (1 - projected.y) * size.height / 2
+      left = Math.min(left, screenX); right = Math.max(right, screenX)
+      top = Math.min(top, screenY); bottom = Math.max(bottom, screenY)
+      return screenX.toFixed(1) + 'px ' + screenY.toFixed(1) + 'px'
+    })
+    preview.style.clipPath = 'polygon(' + polygon.join(',') + ')'
+    preview.style.setProperty('--opening-x', (left + right) / 2 + 'px')
+    preview.style.setProperty('--opening-y', (top + bottom) / 2 + 'px')
+    preview.style.setProperty('--opening-width', Math.min(right - left, size.width * .9) + 'px')
+    preview.toggleAttribute('data-room-for-bio', right - left > 225 && bottom - top > 215)
   })
   return <><fog attach="fog" args={[dark ? '#0c0c0c' : '#f4f1ea', 13, 40]}/>
     <hemisphereLight args={[dark ? '#c3cdd5' : '#fffaf3', '#5a5550', 1.4]}/>

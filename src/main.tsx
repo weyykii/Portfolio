@@ -31,7 +31,7 @@ function App() {
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0C0C0C' : '#F4F1EA')
     remember('language', language); remember('theme', dark ? 'dark' : 'light')
   }, [copy, language, dark])
-  return <MotionConfig reducedMotion="user"><Journey title={copy.title.toUpperCase()} dark={dark} count={copy.stations.items.length}><main>
+  return <MotionConfig reducedMotion="user"><Journey title={copy.title.toUpperCase()} dark={dark} count={copy.stations.items.length} preview={{ title: copy.stations.about, bio: copy.stations.bio }}><main>
     <svg className="filters" aria-hidden="true"><defs><filter id="glass"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="1" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5"/></filter></defs></svg>
     <header className="top glass enter"><a className="brand" href="#home"><i aria-hidden="true"/><strong>{copy.brand}</strong><span>{copy.brandSub}</span></a>
     <nav aria-label={copy.menu}>{copy.nav.map((n,i) => <a key={i} href={["#about","#projects","#thesis","#contact"][i]}>{n}</a>)}</nav>
