@@ -58,7 +58,7 @@ export function HeroSculpture({ title, dark, compact, cursor, opening, stage, on
     const group = cluster.current
     if (!group) return
     const t = clock.elapsedTime
-    const clearance = MathUtils.smoothstep(stage.current, .12, .55)
+    const clearance = MathUtils.smoothstep(stage.current, .015, .24)
     group.position.x = titleSize * .29 + clearance * (sculptureSize * 2.3 + .28)
     group.rotation.y += (.3 * Math.sin(t * .21) + cursor.x * .22 - group.rotation.y) * (1 - Math.exp(-4 * dt))
     group.rotation.x += (.16 * Math.cos(t * .27) - cursor.y * .16 - group.rotation.x) * (1 - Math.exp(-4 * dt))

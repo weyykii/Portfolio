@@ -46,19 +46,24 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
   }, [env, gl, scene, compact, cursor, onFail])
   useFrame(({ camera }, dt) => {
     p.current = MathUtils.damp(p.current, progress.get(), 5, dt)
-    stage.current = p.current * (route.points.length - 1)
-    route.getPoint(p.current, point)
-    const approach = 1 - MathUtils.smoothstep(point.z, 5.4, 11)
-    const exit = 1 - MathUtils.smoothstep(titleDepth - point.z, .16, 1.06)
-    const through = approach * exit
-    point.x = MathUtils.lerp(point.x, opening.x, through)
-    point.y = MathUtils.lerp(point.y, opening.y, through)
-    const framing = MathUtils.smoothstep(stage.current, .88, 1.12)
-    const overview = MathUtils.smoothstep(stage.current, count+3, count+4)
+    const segments = route.points.length - 1
+    const currentStage = p.current * segments
+    stage.current = currentStage
+
+    // Keep the title at its original scale while the camera slides to the O.
+    const slideEnd = .24
+    const forward = MathUtils.clamp((currentStage - slideEnd) / (1 - slideEnd), 0, 1)
+    const routeStage = currentStage < 1 ? forward ** 2 * (2 - forward) : currentStage
+    route.getPoint(routeStage / segments, point)
+
+    const passedTitle = MathUtils.smoothstep(titleDepth - point.z, .18, 1.08)
+    const alignment = MathUtils.smoothstep(currentStage, 0, slideEnd) * (1 - passedTitle)
+    point.x = MathUtils.lerp(point.x, opening.x, alignment)
+    point.y = MathUtils.lerp(point.y, opening.y, alignment)
+    const framing = MathUtils.smoothstep(currentStage, .94, 1.12) * passedTitle
+    const overview = MathUtils.smoothstep(currentStage, count+3, count+4)
+
     look.copy(point)
-    const aim = MathUtils.smoothstep(stage.current, 0, .38) * exit
-    look.x += (opening.x - point.x) * aim
-    look.y += (opening.y - point.y) * aim
     look.x += compact ? 1.65 * framing : 0
     look.y += compact ? -.6 * framing : 0
     look.z -= 6
@@ -68,7 +73,7 @@ function World({ count, title, dark, compact, progress, onReady, onFail }: Props
       scene.fog.far = 34 + overview * (compact ? 200 : 120)
     }
     offset.lerp(cursor, 1 - Math.exp(-4 * dt))
-    point.x += offset.x * .17 * (1 - through); point.y += offset.y * .12 * (1 - through)
+    point.x += offset.x * .17 * (1 - alignment); point.y += offset.y * .12 * (1 - alignment)
     camera.position.copy(point); camera.lookAt(look)
   })
   return <><fog attach="fog" args={[dark ? '#0c0c0c' : '#f4f1ea', 13, 40]}/>
