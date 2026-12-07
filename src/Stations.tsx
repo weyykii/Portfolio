@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { animate, useInView, useReducedMotion } from 'framer-motion'
 import type fr from './content/fr'
 import './stations.css'
@@ -35,7 +35,7 @@ function Intro({ text, tech }: { text: string; tech: string[] }) {
   return <div ref={ref}><p className="bio"><span className="sr-only">{text}</span><span aria-hidden="true">{text.split(' ').map((word,i) => <span key={i}><span className="word">{Array.from(word).map(c => <span key={index} style={{'--i':index++} as CSSProperties}>{c}</span>)}</span>{' '}</span>)}</span></p>
     <div className="ticker" aria-label={tech.join(', ')}>{[tech,[...tech].reverse()].map((row,i) => <div key={i} aria-hidden="true">{[...row,...row,...row].map((t,j) => <span key={j}>{t}</span>)}</div>)}</div></div>
 }
-export default function Stations({ copy }: { copy: Copy }) {
+export default function Stations({ copy, terminal }: { copy: Copy; terminal: ReactNode }) {
   const s = copy.stations
   const dialog = useRef<HTMLDialogElement>(null)
   const [selected, select] = useState(0)
@@ -55,6 +55,7 @@ export default function Stations({ copy }: { copy: Copy }) {
     </article>)}</section>
     <section className="station" id="thesis" data-stop><div className="station-copy"><h2>{s.thesis}</h2><p>{s.summary}</p>
       <a className="station-action glass" href="./memoire.pdf" download>{s.download} ↓</a> <small>{s.document}</small></div></section>
+    {terminal}
     <section className="station" id="contact" data-stop><div className="station-copy"><h2>{s.contact}</h2><p>{s.invitation}</p>
       <div className="contact-links">{s.channels.map((name,i)=><a key={i} href={s.links[i]}>{name}<span aria-hidden="true">↗</span></a>)}</div><small>{s.contactNote}</small></div></section>
     <dialog ref={dialog} className="project-dialog" data-lenis-prevent aria-labelledby="detail-title" onClick={e=>{if(e.target===dialog.current) dialog.current.close()}}>

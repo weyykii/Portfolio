@@ -157,6 +157,38 @@ export default {
       }
     ]
   },
+  "terminal": {
+    "title": "Terminal",
+    "welcome": "Welcome to Simon’s terminal.",
+    "hint": "Type help to see the commands. ↑ recalls the previous command and Tab completes your input.",
+    "input": "Command",
+    "run": "Run",
+    "output": "Command output",
+    "unknown": "Unknown command. Type help to see the available commands.",
+    "usage": "Usage",
+    "suggestions": "Suggestions",
+    "themes": {
+      "light": "Light theme enabled.",
+      "dark": "Dark theme enabled."
+    },
+    "languages": {
+      "fr": "The site is in French.",
+      "en": "The site is in English."
+    },
+    "sudo": "Nice try. Even root needs a GLPI ticket.",
+    "help": {
+      "help": "Show this list",
+      "whoami": "Read about Simon",
+      "projects": "List the projects",
+      "skills": "Show the technologies",
+      "cv": "Download the CV",
+      "memoire": "Download the thesis",
+      "contact": "Show contact links",
+      "theme": "Show or change the theme",
+      "lang": "Show or change the language",
+      "clear": "Clear the output"
+    }
+  },
   "theme": [
     "Switch to dark theme",
     "Switch to light theme"

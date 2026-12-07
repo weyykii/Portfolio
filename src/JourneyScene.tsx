@@ -16,6 +16,7 @@ function World({ count, title, dark, compact, progress, portal, onReady, onFail 
     new Vector3(0,0,11), new Vector3(0,0,2.1), new Vector3(-.2,.15,-3),
     ...Array.from({ length: count }, (_, i) => new Vector3(.12 * Math.sin(i),0,projectZ(i)+6.4)),
     new Vector3(0,0,thesisZ(count)+6.4),
+    new Vector3(-1,.35,thesisZ(count)-2),
     new Vector3(compact ? 168 : 73, compact ? 67 : 31, thesisZ(count) / 2),
   ]), [compact, count])
   const stage = useRef(0)
@@ -63,7 +64,7 @@ function World({ count, title, dark, compact, progress, portal, onReady, onFail 
     point.x = MathUtils.lerp(point.x, opening.center.x, alignment)
     point.y = MathUtils.lerp(point.y, opening.center.y, alignment)
     const framing = MathUtils.smoothstep(currentStage, .94, 1.12) * passedTitle
-    const overview = MathUtils.smoothstep(currentStage, count+3, count+4)
+    const overview = MathUtils.smoothstep(currentStage, segments - 1, segments)
 
     look.copy(point)
     look.x += compact ? 1.65 * framing : 0

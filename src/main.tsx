@@ -6,6 +6,7 @@ import en from './content/en'
 import Journey from './Journey'
 import './styles.css'
 import Stations from './Stations'
+import Terminal, { type Language } from './Terminal'
 
 function saved(key: string) {
   try { return localStorage.getItem(key) } catch { return null }
@@ -20,7 +21,7 @@ function Icon({ name }: { name: 'moon' | 'sun' | 'arrow' | 'pin' }) {
 }
 
 function App() {
-  const [language, setLanguage] = useState(saved('language') === 'en' ? 'en' : 'fr')
+  const [language, setLanguage] = useState<Language>(saved('language') === 'en' ? 'en' : 'fr')
   const [dark, setDark] = useState(saved('theme') === 'dark')
   const copy = language === 'fr' ? fr : en
   useLayoutEffect(() => {
@@ -40,7 +41,7 @@ function App() {
     <div className="editorial"><h1 className="enter"><span>{copy.title}</span></h1><p>{copy.tag}</p></div>
     <footer><div className="intro enter"><div className="location"><Icon name="pin"/>{copy.location}</div><p>{copy.actions}</p></div>
     <span className="scroll-hint">{copy.scroll} ↓</span><a className="cta glass enter" href="#contact">{copy.contact}<Icon name="arrow"/></a></footer></section>
-    <Stations copy={copy}/>
+    <Stations copy={copy} terminal={<Terminal copy={copy} dark={dark} language={language} onTheme={setDark} onLanguage={setLanguage}/>}/>
   </main></Journey></MotionConfig>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

@@ -1,0 +1,73 @@
+.station.shell-station {
+  grid-template-columns: minmax(0,.67fr) minmax(0,1.33fr);
+  gap: clamp(24px, 5vw, 85px);
+}
+.shell-copy {
+  max-width: 33ch;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.shell-copy h2 { font-size: clamp(45px,5.9vw,100px); }
+.shell-copy p { font-size: clamp(15px,1.3vw,19px); }
+.shell {
+  --terminal-bg: color-mix(in srgb,var(--paper) 93%,transparent);
+  min-width: 0;
+  width: 100%;
+  border-color: var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--terminal-bg);
+  box-shadow: 0 25px 55px -26px #0006, inset 0 1px 0 var(--rim);
+  font: 14px/1.6 Consolas, 'Courier New', monospace;
+}
+.shell-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.shell-indicator { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.shell-log {
+  min-height: 230px;
+  height: clamp(230px,39vh,470px);
+  overflow: auto;
+  padding: 18px 20px;
+  overflow-wrap: anywhere;
+}
+.shell-log:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.shell-entry { margin-top: 13px; }
+.shell-command { font-weight: 700; }
+.shell-command span,.shell-form > span { color: var(--accent); }
+.shell-reply { margin: 3px 0 0 1.15em; }
+.shell-reply a { text-decoration: underline; text-underline-offset: .24em; }
+.shell-reply ul { list-style: disc; padding-left: 1.25em; }
+.shell-help > div { display: grid; grid-template-columns: minmax(17ch,1fr) 1.7fr; column-gap: 12px; }
+.shell-help dt { font-weight: 700; }
+.shell-help dd { color: var(--muted); }
+.shell-suggestions { color: var(--muted); padding: 5px 20px; font-size: 12px; overflow-wrap: anywhere; }
+.shell-form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  padding: 9px 13px 9px 20px;
+}
+.shell-form input { color: var(--ink); background: transparent; padding: 7px 4px; flex: 1; min-width: 0; font-size: 16px; }
+.shell-form input::placeholder { color: var(--muted); }
+.shell-form input:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; border-radius: 5px; }
+.shell-form button { border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; white-space: nowrap; }
+.shell-form button:hover { border-color: var(--accent); }
+@media (max-width: 1000px) {
+  .station.shell-station { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 700px) {
+  .travelling .station.shell-station { align-content: center; }
+  .shell-help > div { display: block; margin-bottom: 8px; }
+  .shell-log { font-size: 13px; }
+}
