@@ -4,6 +4,7 @@ import { Text } from '@react-three/drei/core/Text.js'
 import { MeshTransmissionMaterial } from '@react-three/drei/core/MeshTransmissionMaterial.js'
 import { CatmullRomCurve3, Color, DataTexture, Group, LinearFilter, MathUtils, Mesh, Path, Shape, ShapeGeometry, SRGBColorSpace, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import type { BufferGeometry, Material } from 'three'
 import font from '@fontsource/kanit/files/kanit-latin-900-normal.woff?url'
 import { kanitOpening } from './kanitOpening'
 
@@ -17,6 +18,7 @@ type Props = {
   title: string
   dark: boolean
   compact: boolean
+  lightweight: boolean
   cursor: Vector2
   opening: TitleOpening
   stage: { readonly current: number }
@@ -39,11 +41,12 @@ function glassGeometry(compact: boolean) {
   strand.dispose(); drop.dispose(); bead.dispose()
   return geometry
 }
-export function HeroSculpture({ title, dark, compact, cursor, opening, stage, onReady }: Props) {
+export function HeroSculpture({ title, dark, compact, lightweight, cursor, opening, stage, onReady }: Props) {
   const size = useThree(state => state.size)
   const cluster = useRef<Group>(null)
+  const glass = useRef<Mesh<BufferGeometry, Material>>(null)
   const aperture = useRef<Mesh>(null)
-  const geometry = useMemo(() => glassGeometry(compact), [compact])
+  const geometry = useMemo(() => glassGeometry(lightweight), [lightweight])
   useEffect(() => () => geometry.dispose(), [geometry])
   const apertureGeometry = useMemo(() => {
     const screen = new Shape([new Vector2(-1,-1), new Vector2(1,-1), new Vector2(1,1), new Vector2(-1,1)])
@@ -67,6 +70,9 @@ export function HeroSculpture({ title, dark, compact, cursor, opening, stage, on
   useFrame(({ clock }, dt) => {
     const group = cluster.current
     if (!group) return
+    // Drei skips its refraction pass when the material is outside the hero.
+    if (glass.current) glass.current.material.visible = stage.current < 1.1
+    if (stage.current >= 1.1) return
     const t = clock.elapsedTime
     const clearance = MathUtils.smoothstep(stage.current, .015, .24)
     group.position.x = titleSize * .29 + clearance * (sculptureSize * 2.3 + .28)
@@ -99,8 +105,8 @@ export function HeroSculpture({ title, dark, compact, cursor, opening, stage, on
       <meshBasicMaterial color={dark ? "#ffffff" : "#101010"} map={dark ? silver : null} toneMapped={false}/>
     </Text>
     <group ref={cluster} position={[titleSize * .29, .12, 4.65]} scale={sculptureSize}>
-      <mesh geometry={geometry}>
-        {compact
+      <mesh ref={glass} geometry={geometry}>
+        {lightweight
           ? <meshPhysicalMaterial color={dark ? '#747f8b' : '#c6cfd1'} metalness={.63} roughness={.15} clearcoat={1}/>
           : <MeshTransmissionMaterial resolution={512} samples={4} background={background} thickness={.85}
               roughness={.045} ior={1.43} chromaticAberration={.018} distortion={.12} distortionScale={.34}

@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { CatmullRomCurve3, EquirectangularReflectionMapping, MathUtils, SRGBColorSpace, TextureLoader, Vector2, Vector3 } from 'three'
 import type { MotionValue } from 'framer-motion'
-import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { HeroSculpture, titleDepth, type TitleOpening } from './HeroSculpture'
 import StationObjects, { projectZ, thesisZ } from './StationObjects'
 import environmentUrl from './studio.png'
 import { kanitOpening } from './kanitOpening'
 
-type Props = { count: number; title: string; dark: boolean; compact: boolean; progress: MotionValue<number>; portal: RefObject<HTMLDivElement | null>; onReady: () => void; onFail: () => void }
-function World({ count, title, dark, compact, progress, portal, onReady, onFail }: Props) {
+const DesktopBloom = lazy(() => import('./DesktopBloom'))
+
+type Props = { count: number; title: string; dark: boolean; compact: boolean; lightweight: boolean; progress: MotionValue<number>; portal: RefObject<HTMLDivElement | null>; onReady: () => void; onFail: () => void }
+function World({ count, title, dark, compact, lightweight, progress, portal, onReady, onFail }: Props) {
   const { gl, scene, size } = useThree()
   const env = useLoader(TextureLoader, environmentUrl)
   const route = useMemo(() => new CatmullRomCurve3([
@@ -106,15 +107,15 @@ function World({ count, title, dark, compact, progress, portal, onReady, onFail 
   return <><fog attach="fog" args={[dark ? '#0c0c0c' : '#f4f1ea', 13, 40]}/>
     <hemisphereLight args={[dark ? '#c3cdd5' : '#fffaf3', '#5a5550', 1.4]}/>
     <directionalLight position={[3,7,5]} intensity={3}/>
-    <HeroSculpture title={title} dark={dark} compact={compact} cursor={cursor} opening={opening} stage={stage} onReady={onReady}/>
-    <StationObjects dark={dark} compact={compact} count={count} stage={stage}/>
+    <HeroSculpture title={title} dark={dark} compact={compact} lightweight={lightweight} cursor={cursor} opening={opening} stage={stage} onReady={onReady}/>
+    <StationObjects dark={dark} compact={lightweight} count={count} stage={stage}/>
     {dark && <pointLight position={[3,1,6]} color="#e8501a" intensity={12}/>}
-    {!compact && <EffectComposer multisampling={0}><Bloom intensity={.12} luminanceThreshold={1.05} mipmapBlur/></EffectComposer>}
+    {!lightweight && <Suspense fallback={null}><DesktopBloom/></Suspense>}
   </>
 }
 export default function JourneyScene(props: Props) {
-  return <Canvas camera={{ fov: props.compact ? 53 : 42, near: .1, far: 260 }} dpr={[1, props.compact ? 1 : 2]}
-    gl={{ alpha: true, antialias: !props.compact }}>
+  return <Canvas camera={{ fov: props.compact ? 53 : 42, near: .1, far: 260 }} dpr={props.lightweight ? .9 : [1, 1.5]}
+    gl={{ alpha: true, antialias: !props.lightweight }}>
     <World {...props}/>
   </Canvas>
 }

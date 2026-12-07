@@ -1,9 +1,9 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { useMotionValue, useTransform, motion } from 'framer-motion'
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
 
 const Scene = lazy(() => import('./JourneyScene'))
 function useMedia(query: string) {
-  const [matches, setMatches] = useState(() => matchMedia(query).matches)
+  const [matches, setMatches] = useState(false)
   useEffect(() => {
     const media = matchMedia(query)
     const update = () => setMatches(media.matches)
@@ -19,10 +19,12 @@ class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void 
   render() { return this.state.failed ? null : this.props.children }
 }
 export default function Journey({ title, dark, count, preview, children }: { title: string; dark: boolean; count: number; preview: { title: string; bio: string }; children: ReactNode }) {
-  const reduced = useMedia('(prefers-reduced-motion: reduce)')
+  const reduced = useMedia('(prefers-reduced-motion: reduce), (forced-colors: active)')
   const compact = useMedia('(max-width: 700px), (pointer: coarse)')
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const progressBar = useRef<HTMLDivElement>(null)
   const portal = useRef<HTMLDivElement>(null)
   const onReady = useCallback(() => setReady(true), [])
   const onFail = useCallback(() => setFailed(true), [])
@@ -73,37 +75,67 @@ export default function Journey({ title, dark, count, preview, children }: { tit
   }, [scrollYProgress, stationProgress])
   const lift = useTransform(stationProgress, [0, .08], ['0vh', '-18vh'])
   const opacity = useTransform(stationProgress, [0, .07], [1, 0])
+  useMotionValueEvent(lift, 'change', value => root.current?.style.setProperty('--lift', value))
+  useMotionValueEvent(opacity, 'change', value => root.current?.style.setProperty('--visibility', String(value)))
+  useMotionValueEvent(scrollYProgress, 'change', value => {
+    if (progressBar.current) progressBar.current.style.transform = 'scaleX(' + value + ')'
+  })
   const [capable, setCapable] = useState(false)
+  const [softwareRendering, setSoftwareRendering] = useState(false)
   useEffect(() => {
     if (reduced) return
-    const probe = document.createElement("canvas")
-    try {
-      const gl = probe.getContext("webgl2")
-      setCapable(Boolean(gl))
-      gl?.getExtension("WEBGL_lose_context")?.loseContext()
-    } catch { setCapable(false) }
+    let task: number | undefined
+    let frame: number | undefined
+    const intentEvents = ['pointermove', 'wheel', 'touchstart'] as const
+    const probe = () => {
+      try {
+        const gl = document.createElement('canvas').getContext('webgl2')
+        if (!gl) return
+        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info')
+        const renderer = debugInfo ? String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)) : ''
+        const software = /swiftshader|llvmpipe|softpipe|software|basic render|warp/i.test(renderer)
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
+        setSoftwareRendering(software)
+        setCapable(true)
+      } catch { setCapable(false) }
+    }
+    const noteIntent = () => {
+      for (const event of intentEvents) window.removeEventListener(event, noteIntent)
+      // Start graphics after the visitor begins exploring, once the input has painted.
+      frame = requestAnimationFrame(() => {
+        if ('requestIdleCallback' in window) task = window.requestIdleCallback(probe, { timeout: 180 })
+        else probe()
+      })
+    }
+    for (const event of intentEvents) window.addEventListener(event, noteIntent, { passive: true })
+    return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      if (task !== undefined) window.cancelIdleCallback(task)
+      for (const event of intentEvents) window.removeEventListener(event, noteIntent)
+    }
   }, [reduced])
   const enabled = capable && !reduced && !failed
   const travel = enabled && ready
   useEffect(() => {
     if (!travel) return
+    if (progressBar.current) progressBar.current.style.transform = 'scaleX(' + scrollYProgress.get() + ')'
     let disposed = false
     let instance: import('lenis').default | undefined
     import('lenis').then(({ default: Lenis }) => {
       if (!disposed) instance = new Lenis({ autoRaf: true, lerp: .13, prevent: node => !!node.closest('dialog') })
     })
     return () => { disposed = true; instance?.destroy() }
-  }, [travel])
-  return <motion.div className={travel ? 'journey travelling' : 'journey'} style={{ '--lift': lift, '--visibility': opacity } as CSSProperties}>
+  }, [travel, scrollYProgress])
+  return <div ref={root} className={travel ? 'journey travelling' : 'journey'} data-refraction={travel && !compact && !softwareRendering ? '' : undefined}>
     {enabled && <div className="scene" aria-hidden="true"><SceneBoundary onFail={onFail}><Suspense fallback={null}>
-      <Scene title={title} dark={dark} compact={compact} count={count} progress={stationProgress} portal={portal} onReady={onReady} onFail={onFail}/>
+      <Scene title={title} dark={dark} compact={compact} lightweight={compact || softwareRendering} count={count} progress={stationProgress} portal={portal} onReady={onReady} onFail={onFail}/>
     </Suspense></SceneBoundary></div>}
-    {travel && <motion.div aria-hidden="true" className="progress" style={{ scaleX: scrollYProgress }}/>}
+    {travel && <div ref={progressBar} aria-hidden="true" className="progress"/>}
     {enabled && <div ref={portal} className="portal-preview" aria-hidden="true">
       <div className="portal-copy"><strong>{preview.title}</strong><p>{preview.bio}</p></div>
     </div>}
     {children}
-  </motion.div>
+  </div>
 }
 
 

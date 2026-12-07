@@ -2,6 +2,7 @@ import type fr from './fr'
 export default {
   "title": "Simon",
   "scroll": "Scroll to explore",
+  "skip": "Skip to content",
   "brand": "Simon",
   "brandSub": "Portfolio",
   "nav": [
@@ -205,6 +206,7 @@ export default {
   "contact": "Contact me",
   "close": "Close",
   "meta": "Simon — Systems & networks portfolio",
+  "socialAlt": "Simon, systems and networks portfolio.",
   "description": "Portfolio of Simon, an IT apprentice at CESI Rouen and an on-site IT technician at Réseau Alliance."
 } satisfies typeof fr
 

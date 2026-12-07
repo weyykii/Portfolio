@@ -1,6 +1,7 @@
 export default {
   "title": "Simon",
   "scroll": "Défiler pour explorer",
+  "skip": "Aller au contenu",
   "brand": "Simon",
   "brandSub": "Portfolio",
   "nav": [
@@ -204,6 +205,7 @@ export default {
   "contact": "Me contacter",
   "close": "Fermer",
   "meta": "Simon — Portfolio systèmes & réseaux",
+  "socialAlt": "Simon, portfolio systèmes et réseaux.",
   "description": "Portfolio de Simon, alternant en informatique au CESI de Rouen et technicien IT chez Réseau Alliance."
 }
 

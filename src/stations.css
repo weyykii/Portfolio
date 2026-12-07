@@ -22,7 +22,7 @@
 .station p,.project-dialog dd {line-height:1.55;max-width:49ch}.station p {font-size:clamp(16px,1.45vw,22px)}
 .station small,.project-dialog small,.tools,.project-index,.project-dialog dt {font-size:11px!important;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:650}
 .station .bio {font-size:clamp(21px,2.1vw,36px);line-height:1.33;letter-spacing:-.035em}.word {white-space:nowrap}
-.travelling .word > span {opacity:clamp(.2,calc((var(--chars,300) - var(--i)) / 4),1)}
+.travelling .word > span {opacity:clamp(.72,calc((var(--chars,300) - var(--i)) / 4),1)}
 .ticker {margin-top:30px;overflow:hidden;padding:7px 0;border-block:1px solid var(--line)}.ticker>div {width:max-content;margin-left:-260px}
 .travelling .ticker>div {transform:translateX(var(--shift))}.travelling .ticker>div+div {transform:translateX(calc(-1 * var(--shift)))}
 .ticker span {display:inline-block;padding:3px 12px;font:550 16px/1.3 Kanit,sans-serif;text-transform:uppercase}.ticker span::before {content:"";display:inline-block;width:4px;height:4px;background:var(--accent);margin:0 12px 3px 0}
