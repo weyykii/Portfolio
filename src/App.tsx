@@ -6,8 +6,9 @@ import Journey from './Journey'
 import './styles.css'
 import Stations from './Stations'
 import Terminal, { type Language } from './Terminal'
-import { LiquidButton, LiquidLink } from './LiquidControl'
+import { LiquidButton } from './LiquidControl'
 import PortfolioHeader from './PortfolioHeader'
+import './portfolio.css'
 
 function saved(key: string) {
   try { return localStorage.getItem(key) } catch { return null }
@@ -34,7 +35,7 @@ export default function App() {
     document.documentElement.lang = language
     document.title = copy.meta
     document.querySelector('meta[name=description]')?.setAttribute('content', copy.description)
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0C0C0C' : '#F4F1EA')
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#101115' : '#F6F4F0')
   }, [copy, language, dark])
   const changeLanguage = (next: Language) => {
     remember('language', next)
@@ -53,10 +54,23 @@ export default function App() {
       <LiquidButton aria-label={copy.langCode + ' / ' + copy.nextLang + ' · ' + copy.lang} onClick={() => changeLanguage(language === 'fr' ? 'en' : 'fr')}>{copy.langCode}<span aria-hidden="true"> / {copy.nextLang}</span></LiquidButton>
     </div></PortfolioHeader>
     <main id="portfolio-content" tabIndex={-1}>
-    <section className="hero" id="home" data-stop><div className="meta flex items-center justify-between"><span>{copy.identity}</span><span>{copy.year}</span></div>
-    <div className="editorial"><h1 className="enter"><span>{copy.title}</span></h1><p>{copy.tag}</p></div>
-    <footer><div className="intro enter"><div className="location"><Icon name="pin"/>{copy.location}</div><p>{copy.actions}</p></div>
-    <span className="scroll-hint">{copy.scroll} ↓</span><LiquidLink className="cta enter" href="#contact">{copy.contact}<Icon name="arrow"/></LiquidLink></footer></section>
+    <section className="hero" id="home" data-stop>
+      <div className="hero-art" aria-hidden="true"><div/><div/><div/></div>
+      <div className="editorial">
+        <div className="hero-identity">{copy.identity}</div>
+        <h1 className="enter"><span>{copy.title}</span></h1>
+        <p>{copy.tag}</p>
+        <div className="hero-actions">
+          <a className="action-primary" href="#projects">{copy.stations.projects}<Icon name="arrow"/></a>
+          <a className="action-secondary" href="#contact">{copy.contact}</a>
+        </div>
+      </div>
+      <footer>
+        <div className="location"><Icon name="pin"/>{copy.location}</div>
+        <a className="scroll-hint" href="#about">{copy.scroll}<span aria-hidden="true">↓</span></a>
+        <span className="hero-year">{copy.year}</span>
+      </footer>
+    </section>
     <Stations copy={copy} terminal={<Terminal copy={copy} dark={dark} language={language} onTheme={changeTheme} onLanguage={changeLanguage}/>}/>
   </main></Journey></MotionConfig>
 }

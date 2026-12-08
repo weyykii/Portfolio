@@ -55,7 +55,7 @@ export function HeroSculpture({ title, dark, compact, lightweight, cursor, openi
     return new ShapeGeometry(screen)
   }, [])
   useEffect(() => () => apertureGeometry.dispose(), [apertureGeometry])
-  const background = useMemo(() => new Color(dark ? '#0c0c0c' : '#f4f1ea'), [dark])
+  const background = useMemo(() => new Color(dark ? '#101115' : '#f6f4f0'), [dark])
   const silver = useMemo(() => {
     const ramp = new DataTexture(new Uint8Array([187, 204, 215, 255, 100, 105, 115, 255]), 1, 2)
     ramp.colorSpace = SRGBColorSpace

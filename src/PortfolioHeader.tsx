@@ -1,4 +1,4 @@
-import { useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 import { useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion'
 import { Glass } from 'glisse'
 import type fr from './content/fr'
@@ -12,6 +12,28 @@ export default function PortfolioHeader({ copy, children }: { copy: typeof fr; c
   const lens = useRef<HTMLDivElement>(null)
   const hovering = useRef(false)
   const reduceMotion = useReducedMotion()
+  const [active, setActive] = useState('')
+  useEffect(() => {
+    const destinations = sections.map(hash => document.getElementById(hash.slice(1)))
+    let frame = 0
+    const update = () => {
+      frame = 0
+      let section = ''
+      destinations.forEach((element, index) => {
+        if (element && element.getBoundingClientRect().top <= innerHeight * .42) section = sections[index]
+      })
+      setActive(section)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    addEventListener('scroll', schedule, { passive: true })
+    addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      removeEventListener('scroll', schedule)
+      removeEventListener('resize', schedule)
+    }
+  }, [])
   const position = useSpring(0, { stiffness: 360, damping: 27, mass: .55 })
   useMotionValueEvent(position, 'change', x => {
     lens.current?.style.setProperty('--lens-x', x + 'px')
@@ -63,7 +85,7 @@ export default function PortfolioHeader({ copy, children }: { copy: typeof fr; c
     </div>
     <nav aria-label={copy.menu} onPointerMove={followPointer} onPointerLeave={leaveNav}
       onFocus={event => pointAtLink(event.currentTarget, event.target)} onBlur={leaveFocus}>
-      {copy.nav.map((name, index) => <LiquidLink key={sections[index]} href={sections[index]}>{name}</LiquidLink>)}
+      {copy.nav.map((name, index) => <LiquidLink key={sections[index]} href={sections[index]} aria-current={active === sections[index] ? 'location' : undefined}>{name}</LiquidLink>)}
       <Glass ref={lens} className="nav-lens" variant="clear" aria-hidden="true" data-glisse-refraction="on"/>
     </nav>
     {children}

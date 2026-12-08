@@ -2,6 +2,12 @@
 
 Portfolio statique et bilingue avec un parcours 3D au défilement, des projets, un mémoire et un terminal interactif.
 
+## Choix d’interface
+
+- **Navigation et matière.** La barre flottante garde les destinations visibles et indique la section en cours. Le verre dynamique appartient à cette couche de commandes. Les détails et les textes utilisent des surfaces opaques. [Matières](https://developer.apple.com/design/human-interface-guidelines/materials) · [Navigation](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
+- **Lecture et actions.** Les titres et le texte établissent la hiérarchie. Les boutons pleins signalent les actions principales. Les technologies, le parcours et les coordonnées utilisent des groupes faciles à parcourir. [Typographie](https://developer.apple.com/design/human-interface-guidelines/typography) · [Boutons](https://developer.apple.com/design/human-interface-guidelines/buttons) · [Listes](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)
+- **Détails et mouvement.** Les projets s’ouvrent dans un panneau adapté à la largeur de l’écran. La traversée du O accompagne le défilement. Les ancres, le clavier et le mode statique donnent accès au même contenu. [Panneaux](https://developer.apple.com/design/human-interface-guidelines/sheets) · [Mouvement](https://developer.apple.com/design/human-interface-guidelines/motion) · [Accessibilité](https://developer.apple.com/design/human-interface-guidelines/accessibility)
+
 ## Ouvrir le site en local
 
 Installe Node.js 24, puis ouvre un terminal dans le dossier du dépôt.

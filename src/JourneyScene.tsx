@@ -104,7 +104,7 @@ function World({ count, title, dark, compact, lightweight, progress, portal, onR
     preview.style.setProperty('--opening-width', Math.min(right - left, size.width * .9) + 'px')
     preview.toggleAttribute('data-room-for-bio', right - left > 225 && bottom - top > 215)
   })
-  return <><fog attach="fog" args={[dark ? '#0c0c0c' : '#f4f1ea', 13, 40]}/>
+  return <><fog attach="fog" args={[dark ? '#101115' : '#f6f4f0', 13, 40]}/>
     <hemisphereLight args={[dark ? '#c3cdd5' : '#fffaf3', '#5a5550', 1.4]}/>
     <directionalLight position={[3,7,5]} intensity={3}/>
     <HeroSculpture title={title} dark={dark} compact={compact} lightweight={lightweight} cursor={cursor} opening={opening} stage={stage} onReady={onReady}/>
